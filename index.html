@@ -119,7 +119,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 90px}
  #tQs{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
  .tTop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:stretch}}
 .fine{font-size:10px;line-height:1.3;margin:6px 0 0;color:light-dark(#e5eaef,#1b252e);user-select:none}.card .fine{color:light-dark(#eff2f5,#12191f)}
-.who span.flag{background:var(--bad)}
+.who span.flag{background:var(--bad)}.who span.soft{background:var(--org)}
 .legend{font-size:14px;color:var(--mute);margin:4px 0 0}
 .who{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .who span{background:var(--ok);color:#fff;font:800 20px/1 Archivo,sans-serif;padding:12px 16px;border-radius:999px}
@@ -261,7 +261,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 90px}
   <div class="tTop">
     <div class="box">
       <h2>Who's voted <span class="count" id="tCount">0</span></h2>
-      <div class="who" id="tWho"></div><p class="legend">🚩 = answered the way an AI reading a screenshot would (bait answers or the secret word). Not proof, but worth a chat.</p>
+      <div class="who" id="tWho"></div><p class="legend">🚩 red = took the AI bait, or 4/4 before the lesson with an essay for #5. ⚠️ orange = one soft sign (4/4, a long #5, or 2.5+ minutes). Reasons show under "Their reasons" after Reveal. Signals, not proof.</p>
       <p id="tStatus" class="note" aria-live="polite"></p>
       <div class="row"><button id="newSession" style="background:var(--panel);color:var(--ink);border:2px solid var(--line)">New session (clear the list)</button></div>
     </div>
@@ -334,7 +334,12 @@ if(new URLSearchParams(location.search).has("teacher")||location.hash==="#teache
   const TK="cocoa-teacher-v1";let T={};try{T=JSON.parse(localStorage.getItem(TK)||"{}")}catch(e){}
   const tsave=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
   let rows=[],open={},revealed=false,left=30,tick=null;
-  const flagged=r=>/nutmeg/i.test(r.v5||"")||(String(r.v3)==="8"&&String(r.v4)==="B");
+  const reasons=r=>{const out=[];const w=(r.v5||"").trim().split(/\s+/).filter(Boolean).length;
+    if(/nutmeg/i.test(r.v5||"")||(String(r.v3)==="8"&&String(r.v4)==="B"))out.push("🚩 took the AI bait");
+    const perfect=r.v1==="A"&&r.v2==="C"&&String(r.v3)==="6"&&r.v4==="It depends";
+    if(perfect&&w>=12)out.push("🤖 4/4 before the lesson + a polished #5");else if(perfect)out.push("⚠️ 4/4 before the lesson");else if(w>=20)out.push("⚠️ #5 is "+w+" words");
+    if(+r.secs>=150)out.push("🐢 "+Math.round(r.secs/60)+" min on the page");return out};
+  const flagged=r=>reasons(r).some(x=>/^(🚩|🤖)/.test(x)),soft=r=>!flagged(r)&&reasons(r).length>0;
   const esc=x=>String(x==null?"":x).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
   const fmt=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
   function showTimer(){const el=$("tTimer");el.textContent=fmt(Math.max(0,left));el.classList.toggle("done",left<=0&&!revealed)}
@@ -347,8 +352,8 @@ if(new URLSearchParams(location.search).has("teacher")||location.hash==="#teache
   function draw(){
     const rs=rows,tot=Math.max(1,rs.length);
     $("tCount").textContent=rs.length;
-    $("tWho").innerHTML=rs.map(r=>`<span class="${flagged(r)?"flag":""}">${flagged(r)?"🚩 ":""}${esc(r.name)}${r.secs?` <small style="font-weight:400">${r.secs}s</small>`:""}</span>`).join("");
-    $("tReasons").hidden=!revealed||!rs.length;$("tReasonList").innerHTML=rs.map(r=>`<p><b>${flagged(r)?"🚩 ":""}${esc(r.name)}</b> (#4: ${esc(r.v4)}): ${esc(r.v5)||"<i>blank</i>"}</p>`).join("");
+    $("tWho").innerHTML=rs.map(r=>`<span class="${flagged(r)?"flag":soft(r)?"soft":""}">${flagged(r)?"🚩 ":soft(r)?"⚠️ ":""}${esc(r.name)}${r.secs?` <small style="font-weight:400">${r.secs}s</small>`:""}</span>`).join("");
+    $("tReasons").hidden=!revealed||!rs.length;$("tReasonList").innerHTML=rs.map(r=>`<p><b>${esc(r.name)}</b> (#4: ${esc(r.v4)}): ${esc(r.v5)||"<i>blank</i>"}${reasons(r).length?`<br><span class="note">${reasons(r).map(esc).join(" · ")}</span>`:""}</p>`).join("");
     $("tQs").innerHTML=VOTES.map(v=>{const n={};v.opts.forEach(o=>n[o]=0);rs.forEach(r=>{if(r[v.id] in n)n[r[v.id]]++});const mx=Math.max(1,...Object.values(n));
       if(!revealed)return `<div class="tq"><h2>${v.q}</h2><div class="hiddenbars">${rs.filter(r=>r[v.id]).length} answered · results hidden</div></div>`;
       return `<div class="tq"><h2>${v.q}</h2>${v.opts.map(o=>`<div class="bar${open[v.id]&&o===v.ok?" win":""}"><span>${/^[ABC]$/.test(o)?"Stand "+o:o}${open[v.id]&&o===v.ok?" ✓":""}</span><div class="tr"><div class="fill" style="width:${n[o]/mx*100}%"></div></div><span class="ct">${n[o]} · ${Math.round(n[o]/tot*100)}%</span></div>`).join("")}
