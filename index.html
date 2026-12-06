@@ -85,9 +85,12 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .big{font:900 clamp(40px,10vw,60px)/1 Archivo,sans-serif;color:var(--org)}
 .orange{color:var(--org);font:900 clamp(21px,5.6vw,32px)/1.2 Archivo,sans-serif;margin:22px 0 12px;text-align:center}
 .nw{white-space:nowrap}.bluehead{color:var(--blue)}.center{text-align:center}
-.copied{display:flex;align-items:center;gap:14px;justify-content:center;margin:16px auto;max-width:520px;padding:14px 16px;border:3px solid var(--ok);border-radius:16px;background:light-dark(#eaf7ee,#12261a);font-size:18px;line-height:1.35}
-.copied b{font-size:20px}
-#copy{background:var(--org);color:#fff;font-size:20px;padding:14px 22px;min-height:54px}
+#send{background:var(--org);color:#fff;font:900 clamp(24px,6vw,34px)/1 Archivo,sans-serif;padding:22px 28px;min-height:76px;width:100%;max-width:520px;border-radius:18px;box-shadow:0 8px 24px rgba(232,113,10,.35);margin:10px auto}
+#send:disabled{opacity:.6}
+.done{border:4px solid var(--ok);background:light-dark(#eaf7ee,#12261a);border-radius:20px;padding:20px 18px 14px;margin:18px 0;text-align:center}
+.cat{width:min(260px,70vw);height:auto;display:block;margin:0 auto}
+.donet{font:900 clamp(36px,9vw,56px)/1.05 Archivo,sans-serif;color:var(--ok);margin:6px 0}
+.donep{font-size:19px;margin:6px 0 10px}
 footer{color:var(--mute);font-size:13px;padding:20px 0 90px}
 [hidden]{display:none!important}
 .tbl input{width:6em}
@@ -222,8 +225,30 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 90px}
   </section>
 
   <section id="v-submit" hidden>
-    <div class="box"><h2>Finish and submit</h2><p>Your name, class and semester are on the Vote tab. Then copy your card into <b class="saName"></b> in Canvas.</p></div>
-    <div class="q"><label class="lab" for="why">In one sentence: why is there no single "best" cocoa stand?</label><textarea id="why" placeholder="Example: Because it depends on how many toppings..."></textarea></div>
+    <div id="doneBox" class="done" hidden>
+      <svg viewBox="0 0 200 150" class="cat" aria-hidden="true">
+        <ellipse cx="100" cy="142" rx="70" ry="6" fill="rgba(0,0,0,.15)"/>
+        <path d="M55 60 L45 20 L80 45 Z" fill="#f2a65a"/><path d="M145 60 L155 20 L120 45 Z" fill="#f2a65a"/>
+        <path d="M58 50 L52 30 L72 44 Z" fill="#f7c9a3"/><path d="M142 50 L148 30 L128 44 Z" fill="#f7c9a3"/>
+        <ellipse cx="100" cy="100" rx="52" ry="44" fill="#f2a65a"/>
+        <circle cx="100" cy="72" r="38" fill="#f2a65a"/>
+        <path d="M80 70 q6 -8 12 0 M108 70 q6 -8 12 0" stroke="#3b2a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M94 82 q6 5 12 0" stroke="#3b2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="100" cy="79" rx="4" ry="2.5" fill="#d9674a"/>
+        <path d="M70 84 h18 M70 90 h18 M112 84 h18 M112 90 h18" stroke="#3b2a1a" stroke-width="2" stroke-linecap="round"/>
+        <rect x="118" y="96" width="34" height="30" rx="6" fill="#7a4a2a"/><path d="M152 104 h6 a7 7 0 0 1 0 14 h-6" stroke="#7a4a2a" stroke-width="6" fill="none"/>
+        <ellipse cx="135" cy="96" rx="15" ry="5" fill="#a97142"/>
+        <path class="steam" d="M128 88 c-4 -6 4 -8 0 -14 M140 88 c-4 -6 4 -8 0 -14" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>
+        <path d="M48 110 q-20 20 -5 32" stroke="#f2a65a" stroke-width="10" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="donet">SUBMITTED! ✓</div>
+      <p class="donep">Ms. K has your work, <b id="doneName"></b>.<br><span id="doneWhen" class="note"></span></p>
+      <p class="note">Finished more Bonus later? <a href="#" id="again">Submit again</a> and the newest one counts.</p>
+    </div>
+    <div id="notDone">
+      <div class="box"><h2>Finish and submit</h2><p>Your name, class and semester are on the Vote tab. Write one sentence below, then hit the big orange button.</p></div>
+      <div class="q"><label class="lab" for="why">In one sentence: why is there no single "best" cocoa stand?</label><textarea id="why" placeholder="Example: Because it depends on how many toppings..."></textarea></div>
+    </div>
     <div class="sum" id="card">
       <h2>Cocoa Wars</h2>
       <div class="note" id="sDate"></div>
@@ -233,18 +258,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 90px}
       <table><thead><tr><th>Part</th><th class="r">Right</th><th class="r">Tries</th></tr></thead><tbody id="sRows"></tbody></table>
       <div><b>My answer:</b> <span id="sWhy">-</span></div>
     </div>
-    <p class="orange"><span class="nw">Copy to <span class="saName"></span></span> <span class="nw">to submit in Canvas</span></p>
-    <div class="center"><button id="copy">Copy my card</button></div>
-    <div id="copied" class="copied" hidden aria-live="polite">
-      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="var(--ok)"/><path d="M12 22l7 7 13-14" stroke="#fff" stroke-width="4" fill="none"/></svg>
-      <div><b>Copied!</b><br>Now go to <b class="nw saName"></b> in Canvas and press <b class="nw">CTRL + V</b> to paste it.</div>
-    </div>
-    <p class="note" style="text-align:center" id="copyNote">Copy didn't work? Take a screenshot of the card and upload it to <span class="saName"></span> instead.</p>
     <div id="sendBox" class="center">
-      <p class="orange bluehead"><span class="nw">Also save your score</span> <span class="nw">in Ms. K's grade sheet</span></p>
-      <button id="send">Send to Ms. K</button>
-      <p class="note">This does NOT replace Canvas. Do both!</p>
-      <p id="sent" class="sentmsg" aria-live="polite"></p></div>
+      <button id="send">SUBMIT TO MS. K</button>
+      <p id="sent" class="n" aria-live="polite"></p>
+    </div>
   </section>
 </main>
 <footer class="wrap">Ms. Strigina's Math · Prices are made up for this lesson. · <a href="#" id="reset" style="color:var(--mute)">Start over</a> <span id="resetAsk" hidden>(this erases your answers on this device: <a href="#" id="resetYes" style="color:var(--bad);font-weight:800">yes, erase</a>)</span></footer>
@@ -287,13 +304,11 @@ const $=id=>document.getElementById(id);
 /* ===== SETTINGS: change these three lines ===== */
 const SHEET_URL="https://script.google.com/macros/s/AKfycbz4f9yxNmNEd_KtqOLDBbRb3WTZpxJw2xIhHwokols81VIiv5UhUTiVneZ6D9pfc9Ld/exec";                 // paste the Apps Script web app URL (ends in /exec)
 const CODE_WORD="MARSHMALLOW";      // the word you say out loud to unlock the Core
-const SESSION_ACTIVITY="Session Activity 3";
 /* ============================================== */
 const KEY="cocoa-wars-v1";
 const CLASSES=["Pre-Algebra","Algebra 1","Geometry","Algebra 2","Other"];
 const money=v=>"$"+(+v).toFixed(2);
 const A=x=>2+0.5*x, B=x=>3.5+0.25*x, Cc=()=>5;
-document.querySelectorAll(".saName").forEach(e=>e.textContent=SESSION_ACTIVITY);
 
 /* snow in hero */
 (function(){const s=$("snow");let h="";for(let i=0;i<34;i++){const x=(i*37)%100,d=6+(i*7)%9,r=1.2+(i%3);h+=`<circle class="flake" cx="${x}%" cy="${(i*53)%100}%" r="${r}" fill="#fff" opacity=".7" style="animation-duration:${d}s;animation-delay:-${i%9}s"/>`}s.innerHTML=h})();
@@ -350,7 +365,7 @@ if(new URLSearchParams(location.search).has("teacher")||location.hash==="#teache
   $("tReveal").addEventListener("click",()=>{stopTimer();revealed=true;$("tTimer").textContent="Results";$("tTimer").classList.remove("done");$("tHint").textContent="Walk through each question, then show the code word.";draw()});
   $("newSession").addEventListener("click",()=>{T.since=Date.now();tsave();open={};revealed=false;left=30;stopTimer();showTimer();$("tHint").textContent="Results stay hidden until you tap Reveal.";load()});
   function draw(){
-    const rs=rows,tot=Math.max(1,rs.length);
+    const rs=[...rows].sort((x,y)=>(y.time||0)-(x.time||0)),tot=Math.max(1,rs.length);
     $("tCount").textContent=rs.length;
     $("tWho").innerHTML=rs.map(r=>`<span class="${flagged(r)?"flag":soft(r)?"soft":""}">${flagged(r)?"🚩 ":soft(r)?"⚠️ ":""}${esc(r.name)}${r.secs?` <small style="font-weight:400">${r.secs}s</small>`:""}</span>`).join("");
     $("tReasons").hidden=!revealed||!rs.length;$("tReasonList").innerHTML=rs.map(r=>`<p><b>${esc(r.name)}</b> (#4: ${esc(r.v4)}): ${esc(r.v5)||"<i>blank</i>"}${reasons(r).length?`<br><span class="note">${reasons(r).map(esc).join(" · ")}</span>`:""}</p>`).join("");
@@ -487,17 +502,20 @@ function summary(){
   $("sDate").textContent=new Date().toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   return {core,coreT,bonus,rows};
 }
-$("copy").addEventListener("click",async()=>{const s=summary();
-  const txt=`Cocoa Wars (${SESSION_ACTIVITY})\nName: ${S.name||""}\nClass: ${clsName()} · ${S.sem||""}\nScore: ${$("sScore").textContent} (Core ${s.core}/${s.coreT}, Bonus +${s.bonus})\n`+s.rows.map(r=>`${r[0]}: ${r[1]}${r[2]!==""?` (tries ${r[2]})`:""}`).join("\n")+`\nMy votes: ${VOTES.map(v=>(S.votes[v.id]||"-")).join(", ")}; ${S.v5||""}\nMy answer: ${S.why||""}`;
-  try{await navigator.clipboard.writeText(txt);$("copied").hidden=false;$("copied").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){$("copied").hidden=true;$("copyNote").style.color="var(--bad)";$("copyNote").style.fontWeight="800"}});
 $("sendBox").hidden=!SHEET_URL;
-$("send").addEventListener("click",async()=>{const s=summary(),m=$("sent");
-  if(!(S.name||"").trim()||!clsName()||!S.sem){m.className="n";m.textContent="Type your name and pick your class and semester on the Vote tab first.";return}
-  m.className="sentmsg";m.textContent="Sending...";
+function showDone(){const d=!!S.submitted;$("doneBox").hidden=!d;$("notDone").hidden=d;
+  if(d){$("doneName").textContent=S.name||"";$("doneWhen").textContent="Sent "+new Date(S.submitted).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});$("send").textContent="SUBMIT AGAIN";$("sendBox").hidden=true}
+  else{$("send").textContent="SUBMIT TO MS. K";$("sendBox").hidden=false}}
+$("again").addEventListener("click",e=>{e.preventDefault();$("sendBox").hidden=false;$("notDone").hidden=false;$("send").textContent="SUBMIT AGAIN";$("send").scrollIntoView({block:"center",behavior:"smooth"})});
+$("send").addEventListener("click",async()=>{const s=summary(),m=$("sent");m.className="n";
+  if(!(S.name||"").trim()||!clsName()||!S.sem){m.textContent="Go to the Vote tab and type your name, class and semester first.";return}
+  if(!(S.why||"").trim()){m.textContent="Write your one sentence first (the box above the card).";$("why").focus();return}
+  $("send").disabled=true;m.className="sentmsg";m.textContent="Sending...";
   try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"submit",name:S.name.trim(),cls:clsName(),sem:S.sem,score:$("sScore").textContent,points:`Core ${s.core}/${s.coreT}, Bonus +${s.bonus}`,
     parts:s.rows.map(r=>`${r[0]}: ${r[1]}`).join(" | "),votes:VOTES.map(v=>S.votes[v.id]||"-").join(", "),stand:S.ownName||"",why:S.why||""})});
-    m.textContent="Sent! ✓ Now copy your card into Canvas too.";}
-  catch(e){m.className="n";m.textContent="Couldn't send from here. Use Copy my card instead."}});
+    S.submitted=Date.now();save();m.textContent="";$("send").disabled=false;showDone();scrollTo({top:0,behavior:"smooth"});}
+  catch(e){$("send").disabled=false;m.className="n";m.textContent="Couldn't send. Check your internet and tap the button again."}});
+showDone();
 function route(){let v=["vote","core","bonus","submit"].includes(location.hash.slice(1))?location.hash.slice(1):"vote";
   const locked=(v==="core"||v==="bonus")&&!S.unlocked;
   ["vote","core","bonus","submit"].forEach(k=>$("v-"+k).hidden=locked||k!==v);$("v-locked").hidden=!locked;
