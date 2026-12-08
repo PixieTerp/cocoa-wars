@@ -535,6 +535,9 @@ function route(){let v=["vote","core","bonus","submit"].includes(location.hash.s
   $("waitBox").hidden=!!S.unlocked;$("toCore").hidden=!S.unlocked;}
 window.addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 restore();summary();route();
+/* Chromebook fix: scrolling over a focused number box must not change the number */
+document.addEventListener("wheel",()=>{const el=document.activeElement;if(el&&el.type==="number")el.blur()},{passive:true});
+document.addEventListener("keydown",e=>{if((e.key==="ArrowUp"||e.key==="ArrowDown")&&e.target.type==="number")e.preventDefault()});
 $("reset").addEventListener("click",e=>{e.preventDefault();$("resetAsk").hidden=false});
 $("resetYes").addEventListener("click",e=>{e.preventDefault();try{localStorage.removeItem(KEY)}catch(x){}location.hash="";location.reload()});
 
